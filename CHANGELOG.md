@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+* Updated to Liquibase 5.0.5
 * `httpRequest` is now validated more strictly: `method` must be one of `POST`, `PUT`, `DELETE` or `PATCH` (the same
   methods the XSD already allowed; case-sensitive) and `path` must start with a `/`. Invalid changes are reported when
   the changelog is validated, before any changeset runs. Previously such changes were only rejected (if at all) by
