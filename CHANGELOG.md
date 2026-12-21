@@ -25,6 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+* The `*-sql` commands (e.g. `update-sql`) now fail with a clear error before anything is written to OpenSearch.
+  Previously they printed no SQL and executed nothing, but still recorded the changesets as executed, so a subsequent
+  `update` skipped them.
 * `OpenSearchClientDriver#getParentLogger` now throws a `SQLFeatureNotSupportedException` (as allowed by the JDBC
   specification). Previously it failed with a `ClassCastException`.
 * Invalid OpenSearch URLs (e.g. without a scheme or host) are now rejected with an error naming the invalid URL.

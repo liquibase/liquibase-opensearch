@@ -28,10 +28,6 @@ import liquibase.changelog.RanChangeSet;
 import liquibase.exception.DatabaseException;
 import liquibase.exception.DatabaseHistoryException;
 import liquibase.exception.UnexpectedLiquibaseException;
-import liquibase.executor.Executor;
-import liquibase.executor.ExecutorService;
-import liquibase.executor.LoggingExecutor;
-import liquibase.ext.opensearch.executor.OpenSearchExecutor;
 import liquibase.logging.Logger;
 import liquibase.nosql.database.AbstractNoSqlDatabase;
 import liquibase.sqlgenerator.core.MarkChangeSetRanGenerator;
@@ -41,7 +37,6 @@ import lombok.Setter;
 import java.time.Clock;
 import java.util.Date;
 import java.util.List;
-import java.util.ResourceBundle;
 
 import static java.util.Collections.unmodifiableList;
 import static java.util.Objects.isNull;
@@ -52,8 +47,6 @@ public abstract class AbstractNoSqlHistoryService<D extends AbstractNoSqlDatabas
     private List<RanChangeSet> ranChangeSetList;
 
     private boolean serviceInitialized;
-
-    private static final ResourceBundle resourceBundle = ResourceBundle.getBundle("liquibase/i18n/liquibase-opensearch");
 
     @Getter
     private Boolean hasDatabaseChangeLogTable;
@@ -90,14 +83,6 @@ public abstract class AbstractNoSqlHistoryService<D extends AbstractNoSqlDatabas
     @SuppressWarnings("unchecked")
     public D getNoSqlDatabase() {
         return (D) getDatabase();
-    }
-
-    public OpenSearchExecutor getExecutor() throws DatabaseException {
-        Executor executor = Scope.getCurrentScope().getSingleton(ExecutorService.class).getExecutor(OpenSearchExecutor.EXECUTOR_NAME, getDatabase());
-        if (executor instanceof LoggingExecutor) {
-            throw new DatabaseException(String.format(resourceBundle.getString("command.unsupported"), "*sql"));
-        }
-        return (OpenSearchExecutor) executor;
     }
 
     @Override

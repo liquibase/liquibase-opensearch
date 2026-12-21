@@ -12,6 +12,7 @@ import liquibase.command.core.ClearChecksumsCommandStep;
 import liquibase.command.core.DropAllCommandStep;
 import liquibase.command.core.RollbackCountCommandStep;
 import liquibase.command.core.TagCommandStep;
+import liquibase.command.core.UpdateSqlCommandStep;
 import liquibase.command.core.helpers.DatabaseChangelogCommandStep;
 import liquibase.command.core.helpers.DbUrlConnectionArgumentsCommandStep;
 import liquibase.database.DatabaseFactory;
@@ -30,6 +31,7 @@ import org.opensearch.client.opensearch._types.query_dsl.Query;
 import org.opensearch.client.opensearch.core.BulkRequest;
 import org.opensearch.client.opensearch.core.search.Hit;
 
+import java.io.ByteArrayOutputStream;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -588,6 +590,25 @@ class OpenSearchLiquibaseIT extends AbstractOpenSearchLiquibaseIT {
 
         assertThat(this.indexExists("testindex-invalid-path")).isFalse();
         assertThat(this.changelogEntryCount()).isZero();
+    }
+
+    /**
+     * There is no SQL which could be printed for the changes. Up to and including 2.1.1 {@code update-sql} printed
+     * nothing and executed nothing, but still recorded the changesets as executed.
+     */
+    @SneakyThrows
+    @Test
+    void itRejectsUpdateSqlWithoutTouchingTheCluster() {
+        assertThatThrownBy(() -> new CommandScope(UpdateSqlCommandStep.COMMAND_NAME)
+                .addArgumentValue(DbUrlConnectionArgumentsCommandStep.DATABASE_ARG, this.database)
+                .addArgumentValue(DatabaseChangelogCommandStep.CHANGELOG_FILE_ARG, "liquibase/ext/changelog.httprequest.yaml")
+                .setOutput(new ByteArrayOutputStream())
+                .execute()
+        ).hasMessageContaining("this database cannot produce SQL output");
+
+        assertThat(this.indexExists("testindex")).isFalse();
+        assertThat(this.indexExists(this.database.getDatabaseChangeLogTableName())).isFalse();
+        assertThat(this.indexExists(this.database.getDatabaseChangeLogLockTableName())).isFalse();
     }
 
     @SneakyThrows

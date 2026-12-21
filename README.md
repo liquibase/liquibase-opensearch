@@ -138,6 +138,10 @@ was temporarily unavailable. Like all preconditions, `httpCheck` is not part of 
 
 ### Unsupported Liquibase Commands
 
+The `*-sql` commands (e.g. `update-sql`, `rollback-sql`, `changelog-sync-sql`) are not supported: the changes are
+HTTP requests, there is no SQL which could be printed. They fail with an error before anything is written to
+OpenSearch.
+
 `drop-all` is not supported: for OpenSearch it would mean deleting every index of the cluster. It fails with an error
 without deleting anything.
 
