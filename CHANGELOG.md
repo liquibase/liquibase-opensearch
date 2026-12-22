@@ -25,6 +25,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   OpenSearch when they were executed. Changesets which have already been executed are not validated again (unless they
   are `runAlways`/`runOnChange`), so they are not affected.
 
+### Security
+
+* The hostname of TLS connections is now explicitly verified against the server certificate. Versions up to and
+  including 2.0.0 disabled this check, so any certificate trusted by the JVM was accepted for any host. Since 2.1.0 the
+  hostname was already verified as a side effect of an update of `httpclient5`, so there is no change in behaviour
+  compared to 2.1.x. Connections created with a custom `OpenSearchClient` are not affected.
+
 ### Fixed
 
 * The `*-sql` commands (e.g. `update-sql`) now fail with a clear error before anything is written to OpenSearch.

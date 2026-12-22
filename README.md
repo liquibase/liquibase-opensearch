@@ -153,7 +153,7 @@ To use this with the [Liquibase CLI] follow these steps:
 3. Put the fat jar in the `lib` folder of the CLI
 4. Use the CLI and prefix the URL of OpenSearch with `opensearch:` (e.g. `opensearch:http://localhost:9200`)
 
-The standard liquibase integration supports only connections with either HTTP or HTTPS with valid TLS certificates and
+The standard liquibase integration supports only connections with either HTTP or HTTPS with valid TLS certificates (trusted by the JVM and issued for the hostname used in the URL) and
 either no authentication or basic authentication (username/password). If you need another form of authentication or need
 to use untrusted TLS certificates you have to use Java and construct your own custom `OpenSearchClient` (see below for
 an example).
@@ -166,7 +166,7 @@ To use this in your java project, add a dependency to `org.liquibase.ext:liquiba
 
 ##### New Connection From Liquibase
 
-The standard liquibase integration supports only connections with either HTTP or HTTPS with valid TLS certificates and
+The standard liquibase integration supports only connections with either HTTP or HTTPS with valid TLS certificates (trusted by the JVM and issued for the hostname used in the URL) and
 either no authentication or basic authentication (username/password). To use this you have to prepend the URL(s) of
 OpenSearch with `opensearch:` so that Liquibase can identify it as an OpenSearch connection:
 ```java
@@ -195,7 +195,7 @@ Example: `opensearch:http://localhost:9200,http://localhost:9201,http://localhos
 ##### Custom `OpenSearchClient`
 
 If you wish to use any other form of authentication
-or have special requirements for the connection (e.g. not validate the TLS certificates) you have to [construct your own
+or have special requirements for the connection (e.g. not validate the TLS certificates or the hostname) you have to [construct your own
 `OpenSearchClient`][custom-client] and pass that to `OpenSearchConnection`. See [CustomOpenSearchClientLiquibaseIT] for a full example.
 
 You retain ownership of such a client: closing the `OpenSearchConnection` (or the `OpenSearchLiquibaseDatabase`) does
