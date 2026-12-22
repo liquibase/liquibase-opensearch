@@ -73,6 +73,16 @@ public class OpenSearchLiquibaseDatabase extends AbstractNoSqlDatabase {
         return PRODUCT_NAME;
     }
 
+    /**
+     * Changes are executed as HTTP requests, there is no SQL which could be printed. This makes liquibase reject the
+     * {@code *-sql} commands (e.g. {@code update-sql}) up front. Otherwise nothing would be printed or executed while
+     * the changesets would still be recorded as executed.
+     */
+    @Override
+    public boolean supportsSqlOutput() {
+        return false;
+    }
+
     @Override
     public String getShortName() {
         return PRODUCT_SHORT_NAME;
