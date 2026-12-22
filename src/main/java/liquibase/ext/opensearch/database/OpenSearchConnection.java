@@ -14,10 +14,8 @@ import org.apache.hc.client5.http.impl.auth.BasicCredentialsProvider;
 import org.apache.hc.client5.http.impl.nio.PoolingAsyncClientConnectionManager;
 import org.apache.hc.client5.http.impl.nio.PoolingAsyncClientConnectionManagerBuilder;
 import org.apache.hc.client5.http.ssl.ClientTlsStrategyBuilder;
-import org.apache.hc.client5.http.ssl.NoopHostnameVerifier;
 import org.apache.hc.core5.http.HttpHost;
 import org.apache.hc.core5.http.nio.ssl.TlsStrategy;
-import org.apache.hc.core5.reactor.ssl.TlsDetails;
 import org.opensearch.client.json.jackson3.JacksonJsonpMapper;
 import org.opensearch.client.opensearch.OpenSearchClient;
 import org.opensearch.client.opensearch.core.InfoResponse;
@@ -194,12 +192,9 @@ public class OpenSearchConnection extends AbstractNoSqlConnection {
                         throw new RuntimeException("password provided but username not set!");
                     }
 
-                    final TlsStrategy tlsStrategy = ClientTlsStrategyBuilder.create()
-                            // disable the certificate since our testing cluster just uses the default security configuration
-                            .setHostnameVerifier(NoopHostnameVerifier.INSTANCE)
-                            // See https://issues.apache.org/jira/browse/HTTPCLIENT-2219
-                            .setTlsDetailsFactory(sslEngine -> new TlsDetails(sslEngine.getSession(), sslEngine.getApplicationProtocol()))
-                            .build();
+                    // note: without an explicit hostname verifier, httpclient5 verifies the hostname with the JDK's built-in
+                    //       check (endpoint identification). this must stay enabled to prevent man-in-the-middle attacks.
+                    final TlsStrategy tlsStrategy = ClientTlsStrategyBuilder.create().buildAsync();
 
                     final PoolingAsyncClientConnectionManager connectionManager = PoolingAsyncClientConnectionManagerBuilder.create()
                             .setTlsStrategy(tlsStrategy)

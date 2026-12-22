@@ -6,7 +6,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [2.2.0] - 2026-12-21
+## [2.2.0] - 2026-12-22
 
 ### Added
 
@@ -24,6 +24,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the changelog is validated, before any changeset runs. Previously such changes were only rejected (if at all) by
   OpenSearch when they were executed. Changesets which have already been executed are not validated again (unless they
   are `runAlways`/`runOnChange`), so they are not affected.
+
+### Security
+
+* The hostname of TLS connections is now explicitly verified against the server certificate. Versions up to and
+  including 2.0.0 disabled this check, so any certificate trusted by the JVM was accepted for any host. Since 2.1.0 the
+  hostname was already verified as a side effect of an update of `httpclient5`, so there is no change in behaviour
+  compared to 2.1.x. Connections created with a custom `OpenSearchClient` are not affected.
 
 ### Fixed
 

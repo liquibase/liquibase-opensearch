@@ -9,11 +9,9 @@ import org.apache.hc.client5.http.impl.auth.BasicCredentialsProvider;
 import org.apache.hc.client5.http.impl.nio.PoolingAsyncClientConnectionManager;
 import org.apache.hc.client5.http.impl.nio.PoolingAsyncClientConnectionManagerBuilder;
 import org.apache.hc.client5.http.ssl.ClientTlsStrategyBuilder;
-import org.apache.hc.client5.http.ssl.NoopHostnameVerifier;
 import org.apache.hc.client5.http.ssl.TrustAllStrategy;
 import org.apache.hc.core5.http.HttpHost;
 import org.apache.hc.core5.http.nio.ssl.TlsStrategy;
-import org.apache.hc.core5.reactor.ssl.TlsDetails;
 import org.apache.hc.core5.ssl.SSLContextBuilder;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -61,6 +59,7 @@ class CustomOpenSearchClientLiquibaseIT extends AbstractOpenSearchLiquibaseIT {
                         throw new RuntimeException("password provided but username not set!");
                     }
 
+                    // the test cluster uses the self-signed demo certificate of OpenSearch, which the JVM doesn't trust
                     final SSLContext sslcontext;
                     try {
                         sslcontext = SSLContextBuilder
@@ -73,11 +72,7 @@ class CustomOpenSearchClientLiquibaseIT extends AbstractOpenSearchLiquibaseIT {
 
                     final TlsStrategy tlsStrategy = ClientTlsStrategyBuilder.create()
                             .setSslContext(sslcontext)
-                            // disable the certificate since our testing cluster just uses the default security configuration
-                            .setHostnameVerifier(NoopHostnameVerifier.INSTANCE)
-                            // See https://issues.apache.org/jira/browse/HTTPCLIENT-2219
-                            .setTlsDetailsFactory(sslEngine -> new TlsDetails(sslEngine.getSession(), sslEngine.getApplicationProtocol()))
-                            .build();
+                            .buildAsync();
 
                     final PoolingAsyncClientConnectionManager connectionManager = PoolingAsyncClientConnectionManagerBuilder.create()
                             .setTlsStrategy(tlsStrategy)
